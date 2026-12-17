@@ -5,7 +5,7 @@ AI 채팅용 **캐릭터, 세계관, 로어북, 이미지 프롬프트**를 내 
 
 ![ACM 캐릭터 갤러리](docs/img/01_gallery.webp)
 
-📖 **[사용 설명서 보기](https://OWNER.github.io/REPO/)** · ⬇️ **[최신 버전 다운로드](https://github.com/OWNER/REPO/releases/latest)**
+📖 **[사용 설명서 보기](https://keronkeden-rgb.github.io/ACM/)** · ⬇️ **[최신 버전 다운로드](https://github.com/keronkeden-rgb/ACM/releases/latest)**
 
 ## 주요 기능
 
@@ -21,11 +21,11 @@ AI 채팅용 **캐릭터, 세계관, 로어북, 이미지 프롬프트**를 내 
 - **Claude 연동**: Claude Desktop이 내 `notes` 폴더를 직접 읽고 쓰게 연결해요.
 - **업데이트 알림 · 건의/버그 제보**: GitHub 릴리스 확인과 진단 정보가 담긴 제보 기능
 
-자세한 사용법은 [사용 설명서](https://OWNER.github.io/REPO/)에서 화면과 함께 볼 수 있어요.
+자세한 사용법은 [사용 설명서](https://keronkeden-rgb.github.io/ACM/)에서 화면과 함께 볼 수 있어요.
 
 ## 설치
 
-1. [Releases](https://github.com/OWNER/REPO/releases/latest)에서 `ACM-버전-portable.exe`를 내려받아요.
+1. [Releases](https://github.com/keronkeden-rgb/ACM/releases/latest)에서 `ACM-버전-portable.exe`를 내려받아요.
 2. 실행하면 처음에 **문서를 저장할 폴더**를 고르는 창이 떠요. 고른 폴더 안에 `notes`(작업 공간)와 `templates`가 만들어져요.
 
 설치 과정 없이 바로 실행되는 포터블 방식이에요. 저장 폴더는 나중에 **설정 → 파일**에서 바꿀 수 있어요.
@@ -69,8 +69,8 @@ AI 채팅용 **캐릭터, 세계관, 로어북, 이미지 프롬프트**를 내 
 [Node.js](https://nodejs.org/) 18 이상이 필요해요.
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/keronkeden-rgb/ACM.git
+cd ACM
 npm install
 npm start        # 개발 실행
 npm run pack     # 폴더 형태로 빌드 (dist/)
@@ -105,12 +105,12 @@ npm run dist     # 포터블 exe 빌드 (dist/)
 
 ```json
 {
-  "githubRepo": "아이디/저장소이름",
+  "githubACM": "아이디/저장소이름",
   "feedbackUrl": "https://forms.gle/..."
 }
 ```
 
-- `githubRepo`: 이 저장소의 최신 릴리스(`releases/latest`)와 현재 버전을 비교해요. 릴리스 태그는 `v1.1.0`처럼 버전 숫자가 들어가게 만들어주세요.
+- `githubACM`: 이 저장소의 최신 릴리스(`releases/latest`)와 현재 버전을 비교해요. 릴리스 태그는 `v1.1.0`처럼 버전 숫자가 들어가게 만들어주세요.
 - `feedbackUrl`: GitHub Issues 주소면 진단 정보가 새 이슈 본문에 채워지고, 구글 폼 같은 주소면 진단 정보가 클립보드에 복사된 뒤 해당 주소가 열려요. 진단 정보에는 문서 내용이 들어가지 않아요.
 
 ## 플러그인
