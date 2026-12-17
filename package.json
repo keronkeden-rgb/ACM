@@ -5,7 +5,7 @@
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --win dir",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win nsis"
   },
   "dependencies": {
     "marked": "15.0.4",
@@ -45,18 +45,24 @@
     ],
     "win": {
       "icon": "build/icon.png",
-      "signAndEditExecutable": false,
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
         }
       ]
     },
-    "portable": {
-      "artifactName": "ACM-${version}-portable.exe"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ACM",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "ACM-Setup-${version}.exe"
     },
     "electronLanguages": [
       "ko",

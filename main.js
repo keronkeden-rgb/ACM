@@ -13,6 +13,7 @@ const TPLS={
  '7 JSX 컴포넌트':"---\n종류: 컴포넌트\n이름: \n태그: \n---\n## 설명\n캐릭터 카드를 보여주는 컴포넌트예요.\n\n## Props\n| 이름 | 타입 | 설명 | 예시 |\n|---|---|---|---|\n| name | string | 캐릭터 이름 | \"아린\" |\n| level | number | 레벨 | 30 |\n\n## 코드\n```jsx 컴포넌트\nfunction Card({name, level}){\n  return <div style={{padding:16,border:'1px solid #999',borderRadius:8}}><b>{name}</b> Lv.{level}</div>\n}\n```\n\n## 호출 예시\n```jsx 호출\n<Card name=\"아린\" level={30} />\n```\n",
  '8 HTML 위젯':"---\n종류: HTML\n이름: \n태그: \n---\n## 설명\n이 코드를 어디에 쓰는지 적어두세요.\n\n## 코드\n```html\n<div style=\"padding:16px;border:1px solid #999;border-radius:8px\">\n  <b>안녕하세요</b>\n</div>\n```\n",
  '5 문서':"---\n종류: 문서\n이름: \n태그: \n---\n## 제목\n\n"};
+app.setAppUserModelId('com.acm.app');
 if(!app.requestSingleInstanceLock())app.quit();
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');app.commandLine.appendSwitch('disk-cache-dir',path.join(app.getPath('temp'),'acm-cache'));
 const GUIDE="# ACM 작업 안내 (Claude용)\n이 폴더는 AI 채팅 캐릭터 제작 작업 폴더예요.\n- 하위 폴더 하나 = 세계관(프로젝트) 하나예요. 폴더 안에 다시 폴더를 만들 수 있어요.\n- 특정 폴더 작업을 요청받으면 그 폴더의 CLAUDE.md(지침)를 먼저 읽고 따르세요.\n- 요청받지 않은 다른 폴더는 읽지 마세요.\n- 문서 형식: 맨 위 --- 블록(종류, 이름, 태그 등) + 마크다운 본문. 새 문서도 이 형식을 지키고 해당 폴더에 저장하세요.\n- 캐릭터 링크는 [[이름]] 또는 [[이름|표시명]], 관계는 '## 관계' 아래 '- [[이름]] : 관계', 이미지 프롬프트는 ```image 라벨 코드블록, 복사용 텍스트/코드는 ``` 코드블록이에요.\n";
