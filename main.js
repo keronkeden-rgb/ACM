@@ -1,9 +1,9 @@
 const {app,BrowserWindow,ipcMain,shell,dialog}=require('electron'),fs=require('fs'),path=require('path'),os=require('os'),{execFile}=require('child_process');
 const SF=path.join(app.getPath('userData'),'settings.json'),D=app.getPath('documents'),TV=6;
-if(!fs.existsSync(SF)){try{const o=path.join(app.getPath('appData'),'ACW','settings.json');if(fs.existsSync(o)){fs.mkdirSync(path.dirname(SF),{recursive:true});fs.copyFileSync(o,SF)}}catch{}}
 let SET={};try{SET=JSON.parse(fs.readFileSync(SF,'utf8'))}catch{}
 let V,N,T,win,lastW=0,wt,watcher;const paths=()=>{V=SET.vault||path.join(D,'OCW');N=path.join(V,'notes');T=path.join(V,'templates')};paths();
 const saveSet=()=>fs.writeFileSync(SF,JSON.stringify(SET,null,1));
+const inside=(a,b)=>{const r=path.relative(a,b);return r===''||(!r.startsWith('..')&&!path.isAbsolute(r))};
 const TPLS={
  '1 캐릭터 시트':"---\n종류: 캐릭터\n이름: \n태그: \n이미지 경로: ![](이미지경로입력)\n---\n## 기본 정보\n| 항목 | 내용 |\n|---|---|\n| 나이 | |\n| 키 | |\n| 소속 | |\n\n## 외모\n\n## 성격\n\n## 배경\n\n## 이미지 프롬프트\n```image 기본\n\n```\n\n## 관계\n- [[이름]] : 관계\n",
  '2 세계관':"---\n종류: 세계관\n이름: \n태그: \n---\n## 개요\n\n## 지리\n\n## 세력\n\n## 연표\n| 시기 | 사건 |\n|---|---|\n| | |\n\n## 용어\n",
@@ -16,10 +16,12 @@ const TPLS={
 if(!app.requestSingleInstanceLock())app.quit();
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');app.commandLine.appendSwitch('disk-cache-dir',path.join(app.getPath('temp'),'acm-cache'));
 const GUIDE="# ACM 작업 안내 (Claude용)\n이 폴더는 AI 채팅 캐릭터 제작 작업 폴더예요.\n- 하위 폴더 하나 = 세계관(프로젝트) 하나예요. 폴더 안에 다시 폴더를 만들 수 있어요.\n- 특정 폴더 작업을 요청받으면 그 폴더의 CLAUDE.md(지침)를 먼저 읽고 따르세요.\n- 요청받지 않은 다른 폴더는 읽지 마세요.\n- 문서 형식: 맨 위 --- 블록(종류, 이름, 태그 등) + 마크다운 본문. 새 문서도 이 형식을 지키고 해당 폴더에 저장하세요.\n- 캐릭터 링크는 [[이름]] 또는 [[이름|표시명]], 관계는 '## 관계' 아래 '- [[이름]] : 관계', 이미지 프롬프트는 ```image 라벨 코드블록, 복사용 텍스트/코드는 ``` 코드블록이에요.\n";
-function init(){const old=path.join(D,'자캐위키');if(!SET.vault&&fs.existsSync(old)&&!fs.existsSync(V))fs.renameSync(old,V);
+function init(){
   for(const d of[N,T])fs.mkdirSync(d,{recursive:true});
-  if(SET.tplVer!=TV){for(const[k,v]of Object.entries(TPLS)){const f=path.join(T,k+'.md');if(!fs.existsSync(f))fs.writeFileSync(f,v)}fs.rmSync(path.join(T,'6 보관함.md'),{force:true});SET.tplVer=TV;saveSet()}
-  const g=path.join(N,'CLAUDE.md');if(!fs.existsSync(g)||fs.readFileSync(g,'utf8').includes('자캐(오리지널 캐릭터) 위키예요'))fs.writeFileSync(g,GUIDE);else{const c=fs.readFileSync(g,'utf8');if(c.includes('# ACW 작업 안내'))fs.writeFileSync(g,c.replace('# ACW 작업 안내','# ACM 작업 안내'))}}
+  /* 템플릿: 버전이 바뀌었거나, 저장 폴더에 템플릿이 하나도 없으면 없는 파일만 만들어요 (직접 고친 파일은 덮어쓰지 않아요) */
+  const noTpl=!fs.readdirSync(T).some(f=>f.endsWith('.md'));
+  if(noTpl||SET.tplVer!=TV){for(const[k,v]of Object.entries(TPLS)){const f=path.join(T,k+'.md');if(!fs.existsSync(f))fs.writeFileSync(f,v)}SET.tplVer=TV;saveSet()}
+  const g=path.join(N,'CLAUDE.md');if(!fs.existsSync(g))fs.writeFileSync(g,GUIDE)}
 const IMGRX=/\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
 const rd=(b,n)=>{const p=path.join(b,n),st=fs.statSync(p);return{name:n,text:fs.readFileSync(p,'utf8'),m:st.mtimeMs,c:st.birthtimeMs||st.ctimeMs}};
 function walk(rel,o){for(const e of fs.readdirSync(path.join(N,rel),{withFileTypes:true})){const r=rel?rel+'/'+e.name:e.name;
@@ -38,11 +40,11 @@ ipcMain.handle('open',(e,u)=>{u=String(u);if(WEB.test(u))return shell.openExtern
 ipcMain.handle('reveal',(e,n)=>{const p=P('n',n);fs.statSync(p).isDirectory()?shell.openPath(p):shell.showItemInFolder(p)});
 ipcMain.handle('set',(e,o)=>{const{vault,tplVer,...rest}=o||{};Object.assign(SET,rest);saveSet()});
 ipcMain.handle('pickVault',async()=>{const r=await dialog.showOpenDialog({title:'ACM 저장 폴더 선택',properties:['openDirectory','createDirectory']});if(r.canceled)return null;SET.vault=r.filePaths[0];saveSet();paths();init();return V});
-ipcMain.handle('claude',()=>{const ds=claudeCands().filter(p=>fs.existsSync(path.dirname(p)));if(!ds.length)return{ok:false};for(const cf of ds){let c={};try{c=JSON.parse(fs.readFileSync(cf,'utf8'))}catch{}c.mcpServers??={};delete c.mcpServers.acw;c.mcpServers.acm={command:'cmd',args:['/c','npx','-y','@modelcontextprotocol/server-filesystem',N]};fs.writeFileSync(cf,JSON.stringify(c,null,2))}return{ok:true,n:ds.length}});
+ipcMain.handle('claude',()=>{const ds=claudeCands().filter(p=>fs.existsSync(path.dirname(p)));if(!ds.length)return{ok:false};for(const cf of ds){let c={};try{c=JSON.parse(fs.readFileSync(cf,'utf8'))}catch{}c.mcpServers??={};c.mcpServers.acm={command:'cmd',args:['/c','npx','-y','@modelcontextprotocol/server-filesystem',N]};fs.writeFileSync(cf,JSON.stringify(c,null,2))}return{ok:true,n:ds.length}});
 ipcMain.handle('saveCsv',async(e,name,text)=>{const r=await dialog.showSaveDialog({defaultPath:name+'.csv',filters:[{name:'CSV',extensions:['csv']}]});if(r.canceled)return false;fs.writeFileSync(r.filePath,'\ufeff'+text);return true});
 ipcMain.handle('renameDir',(e,a,b)=>{lastW=Date.now();fs.mkdirSync(path.dirname(P('n',b)),{recursive:true});fs.renameSync(P('n',a),P('n',b))});
 ipcMain.handle('pickImage',async()=>{const r=await dialog.showOpenDialog({properties:['openFile'],filters:[{name:'이미지',extensions:['png','jpg','jpeg','webp','gif','bmp']}]});return r.canceled?null:r.filePaths[0]});
-const SKIPD=new Set(['node_modules','.git','.obsidian','.trash']),inside=(a,b)=>{const r=path.relative(a,b);return r===''||(!r.startsWith('..')&&!path.isAbsolute(r))};
+const SKIPD=new Set(['node_modules','.git','.obsidian','.trash']);
 ipcMain.handle('importPaths',(e,list)=>{lastW=Date.now();if(!Array.isArray(list)||!list.length)return{ok:false,error:'가져올 경로가 없어요'};
   const LIM=5000;let dirs=0,files=0,images=0,skipped=0,limited=false,refused=0;
   const uniq=(dir,base,ext='')=>{let n=1,t;do{t=path.join(dir,base+(n>1?` (${n})`:'')+ext);n++}while(fs.existsSync(t));return t};
@@ -58,24 +60,27 @@ ipcMain.handle('renameTpl',(e,a,b)=>fs.renameSync(P('t',a),P('t',b)));
 ipcMain.handle('removeTpl',(e,n)=>fs.rmSync(P('t',n)));
 ipcMain.handle('saveText',async(e,name,ext,text)=>{const r=await dialog.showSaveDialog({defaultPath:name+'.'+ext,filters:[{name:ext.toUpperCase(),extensions:[ext]}]});if(r.canceled)return false;fs.writeFileSync(r.filePath,text);return true});
 const PD=()=>path.join(V,'plugins'),okId=s=>/^[a-z0-9][a-z0-9._-]{1,39}$/.test(s||''),okPlugin=p=>p&&okId(p.id)&&typeof p.name=='string'&&typeof p.code=='string'&&p.code.length<1e6;
-function readPlugins(){try{fs.mkdirSync(PD(),{recursive:true});return fs.readdirSync(PD()).filter(f=>/\.ac[mw]plugin$/.test(f)).map(f=>{try{return JSON.parse(fs.readFileSync(path.join(PD(),f),'utf8'))}catch{return null}}).filter(okPlugin)}catch{return[]}}
+function readPlugins(){try{fs.mkdirSync(PD(),{recursive:true});return fs.readdirSync(PD()).filter(f=>/\.acmplugin$/.test(f)).map(f=>{try{return JSON.parse(fs.readFileSync(path.join(PD(),f),'utf8'))}catch{return null}}).filter(okPlugin)}catch{return[]}}
 ipcMain.handle('pluginList',()=>readPlugins());
-ipcMain.handle('pluginPick',async()=>{const r=await dialog.showOpenDialog({title:'플러그인 파일 선택',filters:[{name:'ACM 플러그인',extensions:['acmplugin','acwplugin','json']}],properties:['openFile']});if(r.canceled)return null;try{const p=JSON.parse(fs.readFileSync(r.filePaths[0],'utf8'));return okPlugin(p)?{plugin:p}:{error:'플러그인 형식이 올바르지 않아요 (id, name, code가 필요해요)'}}catch{return{error:'파일을 읽을 수 없어요'}}});
-ipcMain.handle('pluginSave',(e,p)=>{if(!okPlugin(p))return false;fs.mkdirSync(PD(),{recursive:true});fs.rmSync(path.join(PD(),p.id+'.acwplugin'),{force:true});fs.writeFileSync(path.join(PD(),p.id+'.acmplugin'),JSON.stringify(p,null,2));return true});
-ipcMain.handle('pluginRemove',(e,id)=>{if(!okId(id))return false;fs.rmSync(path.join(PD(),id+'.acmplugin'),{force:true});fs.rmSync(path.join(PD(),id+'.acwplugin'),{force:true});return true});
-ipcMain.handle('appInfo',()=>{let cfg={};try{cfg=JSON.parse(fs.readFileSync(path.join(__dirname,'app.config.json'),'utf8'))}catch{}return{version:app.getVersion(),electron:process.versions.electron,os:process.platform+' '+os.release(),cfg}});
+ipcMain.handle('pluginPick',async()=>{const r=await dialog.showOpenDialog({title:'플러그인 파일 선택',filters:[{name:'ACM 플러그인',extensions:['acmplugin','json']}],properties:['openFile']});if(r.canceled)return null;try{const p=JSON.parse(fs.readFileSync(r.filePaths[0],'utf8'));return okPlugin(p)?{plugin:p}:{error:'플러그인 형식이 올바르지 않아요 (id, name, code가 필요해요)'}}catch{return{error:'파일을 읽을 수 없어요'}}});
+ipcMain.handle('pluginSave',(e,p)=>{if(!okPlugin(p))return false;fs.mkdirSync(PD(),{recursive:true});fs.writeFileSync(path.join(PD(),p.id+'.acmplugin'),JSON.stringify(p,null,2));return true});
+ipcMain.handle('pluginRemove',(e,id)=>{if(!okId(id))return false;fs.rmSync(path.join(PD(),id+'.acmplugin'),{force:true});return true});
+const readCfg=()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'app.config.json'),'utf8'))}catch{return{}}};
+ipcMain.handle('appInfo',()=>({version:app.getVersion(),electron:process.versions.electron,os:process.platform+' '+os.release(),cfg:readCfg()}));
 const claudeCands=()=>{const c=[path.join(app.getPath('appData'),'Claude','claude_desktop_config.json')];try{const pk=path.join(process.env.LOCALAPPDATA||'','Packages');if(fs.existsSync(pk))for(const d of fs.readdirSync(pk))if(/^Claude_|AnthropicPBC/i.test(d))c.push(path.join(pk,d,'LocalCache','Roaming','Claude','claude_desktop_config.json'))}catch{}return c};
 ipcMain.handle('claudeCheck',async()=>{const files=claudeCands().map(p=>{const ex=fs.existsSync(p);let has=false,bad=false;if(ex){try{has=!!JSON.parse(fs.readFileSync(p,'utf8')).mcpServers?.acm}catch{bad=true}}return{path:p,exists:ex,has,bad,dir:fs.existsSync(path.dirname(p))}});
   const npx=await new Promise(r=>execFile('cmd',['/c','npx','--version'],{timeout:20000},(e,so)=>r(e?{ok:false}:{ok:true,v:String(so).trim()})));return{files,npx,logsExist:fs.existsSync(path.join(app.getPath('appData'),'Claude','logs'))}});
-ipcMain.handle('checkUpdate',async()=>{let cfg={};try{cfg=JSON.parse(fs.readFileSync(path.join(__dirname,'app.config.json'),'utf8'))}catch{}
-  const repo=String(cfg.githubRepo||'').trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return{ok:false,error:'norepo'};
+ipcMain.handle('checkUpdate',async()=>{const cfg=readCfg();
+  /* "소유자/저장소" 형태와 github.com 주소 전체 둘 다 받아요 */
+  let repo=String(cfg.githubRepo||'').trim();const um=repo.match(/github\.com\/([\w.-]+\/[\w.-]+)/i);if(um)repo=um[1].replace(/\.git$/,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return{ok:false,error:'norepo'};
   try{const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{'User-Agent':'ACM-updater','Accept':'application/vnd.github+json'},signal:AbortSignal.timeout(10000)});if(!r.ok)return{ok:false,error:'http '+r.status};
     const j=await r.json();return{ok:true,current:app.getVersion(),latest:String(j.tag_name||'').replace(/^v/i,''),url:j.html_url,notes:String(j.body||'').slice(0,800),name:j.name||j.tag_name}}catch(e){return{ok:false,error:String(e.message||e)}}});
 ipcMain.handle('win',(e,a)=>{const w=BrowserWindow.fromWebContents(e.sender);a=='min'?w.minimize():a=='max'?(w.isMaximized()?w.unmaximize():w.maximize()):w.close()});
 function watch(){try{watcher?.close();watcher=fs.watch(N,{recursive:true},()=>{if(Date.now()-lastW<1200)return;clearTimeout(wt);wt=setTimeout(()=>win?.webContents.send('fs'),500)})}catch{}}
 /* 처음 실행할 때 저장 폴더를 직접 고르게 해요 (이미 쓰던 폴더가 있으면 그대로 사용) */
 async function chooseVault(){if(SET.vault)return;const def=path.join(D,'OCW');
-  if(fs.existsSync(path.join(def,'notes'))||fs.existsSync(path.join(D,'자캐위키')))return;
+  if(fs.existsSync(path.join(def,'notes')))return;
   await dialog.showMessageBox({type:'info',title:'ACM',message:'문서를 저장할 폴더를 정해주세요',detail:'캐릭터·세계관 문서와 이미지가 이 폴더 안에 저장돼요.\n나중에 설정 > 파일에서 언제든 바꿀 수 있어요.',buttons:['폴더 선택']});
   const r=await dialog.showOpenDialog({title:'ACM 저장 폴더 선택',defaultPath:D,properties:['openDirectory','createDirectory']});
   SET.vault=!r.canceled&&r.filePaths[0]?r.filePaths[0]:def;saveSet();paths()}
