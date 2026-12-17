@@ -1,0 +1,66 @@
+{
+  "name": "acm",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win dir",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "marked": "15.0.4",
+    "cytoscape": "3.30.4",
+    "lucide": "0.468.0",
+    "sortablejs": "1.15.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@babel/standalone": "7.26.4",
+    "js-beautify": "1.15.1",
+    "terser": "5.36.0"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.acm.app",
+    "productName": "ACM",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "main.js",
+      "preload.js",
+      "src/**",
+      "build/icon.png",
+      "package.json",
+      "app.config.json",
+      "!node_modules/**/*.{map,md,ts}",
+      "!node_modules/@babel/standalone/babel.js",
+      "!node_modules/lucide/dist/{cjs,esm}/**",
+      "!node_modules/react{,-dom}/cjs/**"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "ACM-${version}-portable.exe"
+    },
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ]
+  }
+}
