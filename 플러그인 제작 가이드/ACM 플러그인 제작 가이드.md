@@ -1,14 +1,14 @@
-# ACW 플러그인 제작 가이드
+# ACM 플러그인 제작 가이드
 
 Dec 17, 2026 · @111
 
 ## 5분 만에 첫 플러그인
 
-ACW 플러그인은 `.acwplugin` 파일 하나이고, 속은 JSON이에요. `id`, `name`, `code` 세 개만 있으면 돌아가요.
+ACM 플러그인은 `.acmplugin` 파일 하나이고, 속은 JSON이에요. `id`, `name`, `code` 세 개만 있으면 돌아가요.
 
 1. 메모장을 열고 아래 내용을 붙여넣어요.
-2. `hello.acwplugin` 이름으로 저장해요. 인코딩은 UTF-8이에요.
-3. ACW 왼쪽 메뉴의 퍼즐 아이콘을 눌러 **＋ 플러그인 가져오기**에서 파일을 골라요.
+2. `hello.acmplugin` 이름으로 저장해요. 인코딩은 UTF-8이에요.
+3. ACM 왼쪽 메뉴의 퍼즐 아이콘을 눌러 **＋ 플러그인 가져오기**에서 파일을 골라요.
 4. **설치**를 누르면 카드에 **▶ 인사하기** 버튼이 생겨요. 눌러서 알림이 뜨면 성공이에요.
 
 ```json
@@ -16,7 +16,7 @@ ACW 플러그인은 `.acwplugin` 파일 하나이고, 속은 JSON이에요. `id`
   "id": "hello",
   "name": "첫 플러그인",
   "version": "1.0.0",
-  "code": "acw.registerCommand('hi', '인사하기', () => acw.toast('안녕하세요!'))"
+  "code": "acm.registerCommand('hi', '인사하기', () => acm.toast('안녕하세요!'))"
 }
 ```
 
@@ -49,29 +49,29 @@ ACW 플러그인은 `.acwplugin` 파일 하나이고, 속은 JSON이에요. `id`
 | `clipboard` | `copy` |
 | `theme` | `css` 적용 |
 
-## acw API 레퍼런스
+## acm API 레퍼런스
 
-`code` 안에서는 `acw` 객체 하나로 프로그램과 대화해요. 값을 받는 함수는 `await`를 붙여요.
+`code` 안에서는 `acm` 객체 하나로 프로그램과 대화해요. 값을 받는 함수는 `await`를 붙여요.
 
 "블록·화면" 열은 문서 안 블록이나 문서 종류 화면 **안에서도** 부를 수 있는지를 뜻해요.
 
 | 함수 | 하는 일 | 돌려주는 값 | 권한 | 블록·화면 |
 | --- | --- | --- | --- | --- |
-| `acw.toast(메시지)` | 알림 (200자, 앞에 플러그인 이름이 붙음) | 없음 | 없음 | 가능 |
-| `acw.prompt(질문, 예시)` | 입력창 (질문 300자) | 입력값. 취소·빈칸이면 `null` | 없음 | 가능 |
-| `acw.copy(글자)` | 클립보드에 복사 | 없음 | clipboard | 가능 |
-| `acw.listDocs()` | 문서 목록 | `[{file, name, type, folder, tags}]` | read | 가능 |
-| `acw.readDoc(file)` | 문서 읽기 | 전체 문자열, 없으면 `null` | read | 가능 |
-| `acw.getCurrentDoc()` | 지금 보는 문서 | `{file, name, type, folder, tags, text}` 또는 `null` | read | 가능 |
-| `acw.writeDoc(file, text)` | 문서 만들기·**통째로** 덮어쓰기 | `true` | write | 가능 |
-| `acw.openView(id, file)` | 등록한 화면을 새 탭으로 열기 | 없음 | 없음 | 가능 |
-| `acw.showPanel()` | 큰 플러그인 창 열기 | 없음 | 없음 | 불가 |
-| `acw.closePanel()` | 플러그인 창 닫기 | 없음 | 없음 | 불가 |
-| `acw.addButton(옵션)` | 버튼 추가 (12개까지) | 없음 | 없음 | 등록 전용 |
-| `acw.registerCommand(id, 이름, fn)` | 플러그인 카드에 ▶ 버튼 | 없음 | 없음 | 등록 전용 |
-| `acw.registerBlock(lang, fn)` | 코드블록 자리에 그리기. `ctx = {lang, text, file}` | 없음 | 없음 | 등록 전용 |
-| `acw.registerView(옵션)` | 문서 종류 화면. `ctx = {view, file, name, text}` | 없음 | 없음 | 등록 전용 |
-| `acw.on('docSave', fn)` | 저장 알림. `{file, text}` | 없음 | read | 가능 |
+| `acm.toast(메시지)` | 알림 (200자, 앞에 플러그인 이름이 붙음) | 없음 | 없음 | 가능 |
+| `acm.prompt(질문, 예시)` | 입력창 (질문 300자) | 입력값. 취소·빈칸이면 `null` | 없음 | 가능 |
+| `acm.copy(글자)` | 클립보드에 복사 | 없음 | clipboard | 가능 |
+| `acm.listDocs()` | 문서 목록 | `[{file, name, type, folder, tags}]` | read | 가능 |
+| `acm.readDoc(file)` | 문서 읽기 | 전체 문자열, 없으면 `null` | read | 가능 |
+| `acm.getCurrentDoc()` | 지금 보는 문서 | `{file, name, type, folder, tags, text}` 또는 `null` | read | 가능 |
+| `acm.writeDoc(file, text)` | 문서 만들기·**통째로** 덮어쓰기 | `true` | write | 가능 |
+| `acm.openView(id, file)` | 등록한 화면을 새 탭으로 열기 | 없음 | 없음 | 가능 |
+| `acm.showPanel()` | 큰 플러그인 창 열기 | 없음 | 없음 | 불가 |
+| `acm.closePanel()` | 플러그인 창 닫기 | 없음 | 없음 | 불가 |
+| `acm.addButton(옵션)` | 버튼 추가 (12개까지) | 없음 | 없음 | 등록 전용 |
+| `acm.registerCommand(id, 이름, fn)` | 플러그인 카드에 ▶ 버튼 | 없음 | 없음 | 등록 전용 |
+| `acm.registerBlock(lang, fn)` | 코드블록 자리에 그리기. `ctx = {lang, text, file}` | 없음 | 없음 | 등록 전용 |
+| `acm.registerView(옵션)` | 문서 종류 화면. `ctx = {view, file, name, text}` | 없음 | 없음 | 등록 전용 |
+| `acm.on('docSave', fn)` | 저장 알림. `{file, text}` | 없음 | read | 가능 |
 
 ### 코드가 실행되는 시점
 
@@ -91,17 +91,17 @@ ACW 플러그인은 `.acwplugin` 파일 하나이고, 속은 JSON이에요. `id`
 캐릭터 문서 위에 복사 버튼을 달아요. 권한: `read`, `clipboard`
 
 ```js
-acw.addButton({
+acm.addButton({
   where: 'doc',            // 'sidebar' | 'titlebar' | 'doc'
   id: 'copy-doc',
   title: '문서 복사',
   icon: 'clipboard-copy',  // lucide 아이콘 이름 또는 글자 1~2자
   docTypes: ['캐릭터'],     // 생략하면 모든 문서
   run: async () => {
-    const d = await acw.getCurrentDoc();
-    if (!d) return acw.toast('열린 문서가 없어요');
-    await acw.copy(d.text);
-    acw.toast(d.name + ' 복사 완료');
+    const d = await acm.getCurrentDoc();
+    if (!d) return acm.toast('열린 문서가 없어요');
+    await acm.copy(d.text);
+    acm.toast(d.name + ' 복사 완료');
   }
 });
 ```
@@ -113,7 +113,7 @@ acw.addButton({
 ```js
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-acw.registerBlock('stats', ctx => {
+acm.registerBlock('stats', ctx => {
   document.body.innerHTML = ctx.text.split('\n').map(line => {
     const i = line.indexOf(':');
     if (i < 0) return '';
@@ -136,7 +136,7 @@ acw.registerBlock('stats', ctx => {
 `종류: 메모보드`인 문서를 마크다운 대신 전용 화면으로 열어요. 권한: `read`, `write`
 
 ```js
-acw.registerView({
+acm.registerView({
   id: 'memo',
   title: '메모 보드',
   icon: 'sticky-note',
@@ -150,12 +150,12 @@ acw.registerView({
         document.getElementById('list').append(el);
       }
       document.getElementById('add').onclick = async () => {
-        const memo = await acw.prompt('메모 내용', '예: 3화 떡밥 회수');
+        const memo = await acm.prompt('메모 내용', '예: 3화 떡밥 회수');
         if (!memo) return;
-        const cur = await acw.readDoc(ctx.file);   // 쓰기 직전에 최신 내용 읽기
-        if (cur === null) return acw.toast('문서를 찾지 못했어요');
+        const cur = await acm.readDoc(ctx.file);   // 쓰기 직전에 최신 내용 읽기
+        if (cur === null) return acm.toast('문서를 찾지 못했어요');
         const next = cur.replace(/\n*$/, '\n') + '- ' + memo + '\n';
-        await acw.writeDoc(ctx.file, next);
+        await acm.writeDoc(ctx.file, next);
         draw(next);              // 내 화면은 직접 다시 그리기
       };
     };
@@ -234,10 +234,10 @@ acw.registerView({
 
 ## AI에게 맡기기
 
-코드를 몰라도 샘플 파일 하나와 아래 프롬프트면 돼요. 기능 플러그인은 `sample-calendar-docs.acwplugin`(AI용 설명이 `_guide`에 들어 있음), 테마는 `sample-christmas-theme.acwplugin`을 첨부하세요. 테마 샘플은 글꼴 때문에 1.7MB라서 첨부가 안 되면 이 문서를 대신 붙여넣어요.
+코드를 몰라도 샘플 파일 하나와 아래 프롬프트면 돼요. 기능 플러그인은 `sample-calendar-docs.acmplugin`(AI용 설명이 `_guide`에 들어 있음), 테마는 `sample-christmas-theme.acmplugin`을 첨부하세요. 테마 샘플은 글꼴 때문에 1.7MB라서 첨부가 안 되면 이 문서를 대신 붙여넣어요.
 
 ```text
-첨부한 파일은 ACW라는 앱의 플러그인 샘플이야. 같은 형식으로 새 플러그인을 만들어줘.
+첨부한 파일은 ACM라는 앱의 플러그인 샘플이야. 같은 형식으로 새 플러그인을 만들어줘.
 
 [만들 것]
 - 이름:
@@ -251,7 +251,7 @@ acw.registerView({
 - fetch, localStorage 금지. 데이터는 문서에 저장해줘
 - 기존 문서를 덮어쓰기 전에는 readDoc으로 최신 내용을 읽어줘
 - CSS에 역슬래시와 외부 주소를 쓰지 마
-- 결과는 JSON 문법을 검사한 .acwplugin 파일 하나로 줘
+- 결과는 JSON 문법을 검사한 .acmplugin 파일 하나로 줘
 ```
 
 ## 배포 전 체크리스트

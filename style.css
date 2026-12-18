@@ -330,3 +330,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .extl{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .extr{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
 .extr input{accent-color:var(--ac);width:16px;height:16px;cursor:pointer}.extr b{min-width:96px}
+
+/* 플러그인 카드: 제목·버튼이 줄바꿈으로 깨지지 않게 */
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
+.pcard{gap:12px}
+.ph3{flex-wrap:wrap;row-gap:8px}
+.ph3 b{white-space:nowrap;word-break:keep-all}
+.ph3 .en{white-space:nowrap;letter-spacing:.06em}
+.ph3 button{flex:none;white-space:nowrap;padding:5px 12px;font-size:13px}
+.pcard p{line-height:1.65;font-size:13.5px;word-break:keep-all}
+.pcard.off{opacity:.72}
